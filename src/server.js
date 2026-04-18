@@ -5,13 +5,16 @@ import { MongoClient } from "mongodb";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import cookie from "cookie";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 // -------------------- APP SETUP --------------------
 const app = express();
 
 app.use(cors({
-  origin: "http://localhost:5173", // frontend URL
-  credentials: true               // 🔥 REQUIRED FOR COOKIES
+  origin: "http://localhost:5173",
+  credentials: true
 }));
 
 app.use(express.json());
@@ -25,26 +28,49 @@ const JWT_SECRET = "super_secret_jwt_key";
 // -------------------- GOOGLE CLIENT --------------------
 const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID);
 
-// -------------------- MONGODB SETUP --------------------
-const mongoClient = new MongoClient("mongodb://localhost:27017");
+// -------------------- MONGODB ATLAS SETUP --------------------
 
+// 🔥 Use .env (recommended)
+const user = process.env.MONGO_USER;
+const rawPassword = process.env.MONGO_PASS;
+const encodedPass = encodeURIComponent(rawPassword);
+
+// replace with your cluster
+const cluster = "cluster0.g0yywja.mongodb.net";
+
+// DB name
+const dbName = "authApp";
+
+const MONGO_URI =
+  process.env.MONGO_URI ||
+  `mongodb+srv://${user}:${encodedPass}@${cluster}/${dbName}?retryWrites=true&w=majority`;
+
+const mongoClient = new MongoClient(MONGO_URI);
+
+// collections
 let usersCollection;
 let todosCollection;
 
 // -------------------- CONNECT DB --------------------
 async function connectDB() {
-  await mongoClient.connect();
-  const db = mongoClient.db("authApp");
+  try {
+    await mongoClient.connect();
+    console.log("✅ MongoDB Atlas connected");
 
-  usersCollection = db.collection("users");
-  todosCollection = db.collection("todos");
+    const db = mongoClient.db(dbName);
 
-  console.log("✅ MongoDB connected");
+    usersCollection = db.collection("users");
+    todosCollection = db.collection("todos");
+
+  } catch (err) {
+    console.error("❌ MongoDB connection failed:", err);
+    process.exit(1);
+  }
 }
 
-connectDB().catch(console.error);
+connectDB();
 
-// -------------------- AUTH MIDDLEWARE (COOKIE BASED) --------------------
+// -------------------- AUTH MIDDLEWARE --------------------
 function authMiddleware(req, res, next) {
   const cookies = cookie.parse(req.headers.cookie || "");
   const token = cookies.token;
@@ -55,17 +81,15 @@ function authMiddleware(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = decoded; // { googleId }
+    req.user = decoded;
     next();
-  } catch (err) {
+  } catch {
     return res.status(401).json({ message: "Invalid token" });
   }
 }
 
 // -------------------- GOOGLE AUTH --------------------
 app.post("/auth/google", async (req, res) => {
-
-
   const { token } = req.body;
 
   if (!token) {
@@ -105,20 +129,18 @@ app.post("/auth/google", async (req, res) => {
       await todosCollection.insertMany(defaultTodos);
     }
 
-    // 🔐 CREATE JWT
     const appToken = jwt.sign(
       { googleId: userData.googleId },
       JWT_SECRET,
       { expiresIn: "7d" }
     );
 
-
     res.setHeader(
       "Set-Cookie",
       cookie.serialize("token", appToken, {
         httpOnly: true,
         sameSite: "lax",
-        secure: false, 
+        secure: false,
         maxAge: 60 * 60 * 24 * 7,
         path: "/"
       })
@@ -138,7 +160,7 @@ app.post("/auth/google", async (req, res) => {
   }
 });
 
-
+// -------------------- GET TODO --------------------
 app.get("/todos/:todoname", authMiddleware, async (req, res) => {
   const { todoname } = req.params;
   const { googleId } = req.user;
@@ -157,12 +179,11 @@ app.get("/todos/:todoname", authMiddleware, async (req, res) => {
     res.json(todo);
 
   } catch (err) {
-    console.error(err);
     res.status(500).json({ message: "Server error" });
   }
 });
 
-// -------------------- CREATE TASK (GLOBAL) --------------------
+// -------------------- ADD TASK --------------------
 app.post("/todos/:todoname/tasks", authMiddleware, async (req, res) => {
   const { googleId } = req.user;
   const { name } = req.body;
@@ -173,7 +194,6 @@ app.post("/todos/:todoname/tasks", authMiddleware, async (req, res) => {
 
   try {
     const user = await usersCollection.findOne({ googleId });
-    if (!user) return res.status(404).json({ message: "User not found" });
 
     const newTask = {
       _id: Date.now().toString(),
@@ -189,26 +209,22 @@ app.post("/todos/:todoname/tasks", authMiddleware, async (req, res) => {
     res.status(201).json(newTask);
 
   } catch (err) {
-    console.error("Error adding task:", err);
     res.status(500).json({ message: "Server error" });
   }
 });
 
-// -------------------- DELETE TASK (LOCAL) --------------------
+// -------------------- DELETE TASK --------------------
 app.delete("/todos/:todoname/tasks/:taskId", authMiddleware, async (req, res) => {
   const { todoname, taskId } = req.params;
   const { googleId } = req.user;
 
   try {
     const user = await usersCollection.findOne({ googleId });
-    if (!user) return res.status(404).json({ message: "User not found" });
 
     const todo = await todosCollection.findOne({
       title: todoname,
       userId: user._id
     });
-
-    if (!todo) return res.status(404).json({ message: "Todo not found" });
 
     await todosCollection.updateOne(
       { _id: todo._id },
@@ -217,80 +233,60 @@ app.delete("/todos/:todoname/tasks/:taskId", authMiddleware, async (req, res) =>
 
     res.json({ success: true });
 
-  } catch (err) {
-    console.error("Error deleting task:", err);
+  } catch {
     res.status(500).json({ message: "Server error" });
   }
 });
 
-// -------------------- UPDATE TASK NAME (GLOBAL) --------------------
+// -------------------- UPDATE TASK --------------------
 app.patch("/todos/:todoname/tasks/:taskId", authMiddleware, async (req, res) => {
   const { taskId } = req.params;
   const { googleId } = req.user;
   const { name } = req.body;
 
-  if (!name || !name.trim()) {
-    return res.status(400).json({ message: "Task name is required" });
-  }
-
   try {
     const user = await usersCollection.findOne({ googleId });
-    if (!user) return res.status(404).json({ message: "User not found" });
 
     await todosCollection.updateMany(
       { userId: user._id, "tasks._id": taskId },
       { $set: { "tasks.$.name": name.trim() } }
     );
 
-    res.json({ _id: taskId, name: name.trim() });
+    res.json({ _id: taskId, name });
 
-  } catch (err) {
-    console.error("Error updating task:", err);
+  } catch {
     res.status(500).json({ message: "Server error" });
   }
 });
 
-// -------------------- TOGGLE TASK (LOCAL) --------------------
-app.patch(
-  "/todos/:todoname/tasks/:taskId/toggle",
-  authMiddleware,
-  async (req, res) => {
-    const { todoname, taskId } = req.params;
-    const { googleId } = req.user;
+// -------------------- TOGGLE TASK --------------------
+app.patch("/todos/:todoname/tasks/:taskId/toggle", authMiddleware, async (req, res) => {
+  const { todoname, taskId } = req.params;
+  const { googleId } = req.user;
 
-    try {
-      const user = await usersCollection.findOne({ googleId });
-      if (!user) return res.status(404).json({ message: "User not found" });
+  try {
+    const user = await usersCollection.findOne({ googleId });
 
-      const todo = await todosCollection.findOne({
-        title: todoname,
-        userId: user._id
-      });
+    const todo = await todosCollection.findOne({
+      title: todoname,
+      userId: user._id
+    });
 
-      if (!todo) return res.status(404).json({ message: "Todo not found" });
+    const task = todo.tasks.find(t => t._id === taskId);
 
-      const task = todo.tasks.find(t => t._id === taskId);
-      if (!task) return res.status(404).json({ message: "Task not found" });
+    const newCompleted = !task.completed;
 
-      const newCompletedValue = !task.completed;
+    await todosCollection.updateOne(
+      { _id: todo._id, "tasks._id": taskId },
+      { $set: { "tasks.$.completed": newCompleted } }
+    );
 
-      await todosCollection.updateOne(
-        { _id: todo._id, "tasks._id": taskId },
-        { $set: { "tasks.$.completed": newCompletedValue } }
-      );
+    res.json({ _id: taskId, completed: newCompleted });
 
-      res.json({
-        _id: taskId,
-        name: task.name,
-        completed: newCompletedValue
-      });
-
-    } catch (err) {
-      console.error("Error toggling task:", err);
-      res.status(500).json({ message: "Server error" });
-    }
+  } catch {
+    res.status(500).json({ message: "Server error" });
   }
-);
+});
 
 // -------------------- LOGOUT --------------------
 app.post("/logout", (req, res) => {
@@ -303,10 +299,10 @@ app.post("/logout", (req, res) => {
     })
   );
 
-
   res.json({ success: true });
 });
 
+// -------------------- GET USER --------------------
 app.get("/me", authMiddleware, async (req, res) => {
   try {
     const { googleId } = req.user;
@@ -316,17 +312,12 @@ app.get("/me", authMiddleware, async (req, res) => {
       { projection: { _id: 0, name: 1, email: 1, picture: 1 } }
     );
 
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
     res.json({ user });
-  } catch (err) {
-    console.error("Error in /me:", err);
+
+  } catch {
     res.status(500).json({ message: "Server error" });
   }
 });
-
 
 // -------------------- START SERVER --------------------
 const PORT = 3000;
