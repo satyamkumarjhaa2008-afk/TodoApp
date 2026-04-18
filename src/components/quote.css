@@ -1,0 +1,56 @@
+.quotebox{
+/* border: 1px solid white; */
+
+height: 150px;
+width: 80vw;
+color: white;
+font-size: 40px;
+position: relative;
+
+
+}
+@media(max-width:640px){
+.person{
+font-size: smaller ;
+
+}
+
+.quote{
+font-size: smaller;
+
+}
+
+
+}
+@media(max-width:450px){
+#pers{
+font-size: 18px ;
+
+}
+
+.quote{
+font-size: 23px;
+
+}
+
+
+}
+
+
+
+.person{
+position: absolute;
+right: 0px;
+text-shadow: 3px 0px 10px rgb(255, 255, 255);
+
+}
+.quote{
+  text-shadow: 3px 0px 10px rgb(255, 255, 255);
+
+}
+.head{
+display: flex;
+justify-content: space-evenly;
+align-items: center;
+
+}

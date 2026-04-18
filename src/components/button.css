@@ -1,0 +1,32 @@
+/* From Uiverse.io by felipesntr */ 
+#revibtns{
+  border: 2px solid #24b4fb;
+  background-color: #24b4fb;
+  border-radius: 0.9em;
+  cursor: pointer;
+  padding:  10px;
+  transition: all ease-in-out 0.2s;
+  font-size: 16px;
+  padding-left: 15px;
+  padding-right: 15px;
+ text-decoration: none;
+ font-family: "Nunito";
+}
+
+.mera{
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  color: #fff;
+  font-weight: 600;
+  font-size: 20px;
+   display: flex;
+gap: 13px;
+ align-items: center;
+ justify-content: center;
+
+}
+
+#revibtns:hover {
+  background-color: #0071e2;
+}

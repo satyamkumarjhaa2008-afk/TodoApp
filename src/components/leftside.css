@@ -1,0 +1,12 @@
+.left{
+height: 90%;
+    width: 100%;
+    background-color: rgb(255, 255, 255);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+align-content: center;
+    gap: 25px;
+    justify-content: center;
+    column-gap: 20px;
+}

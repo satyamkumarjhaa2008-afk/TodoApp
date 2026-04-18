@@ -1,0 +1,262 @@
+.todocontainer{
+height: 80vh;
+width: 80vw;
+background-color: rgb(221, 200, 252);
+
+border-radius: 10px;
+overflow: hidden;
+
+
+
+
+
+}
+@media(max-width:640px){
+.todocontainer{
+height: 100vh;
+width: 100vw;
+
+}
+
+.thirtop{
+flex-direction: column;
+
+}
+#inhere2{
+width: 60vw;
+
+
+}
+
+.lab{
+flex-direction: column;
+
+}
+
+#impo{
+    width: 70%;
+    
+}
+#first{
+height:36% ;
+
+}
+
+#bott{
+height:64% ;
+
+}
+
+}
+.top{
+width: 100%;
+color: black;
+font-family: sans-serif;
+text-align: center;
+font-weight: bolder;
+font-size: larger;
+padding-top: 10px;
+background-color:rgb(234, 223, 250) ;
+padding-bottom: 5px;
+
+}
+.sectop{
+width: 94%;
+color: black;
+display: flex;
+justify-content: space-between;
+font-weight: bolder;
+font-size: larger;
+padding-top: 5px;
+padding-bottom: 5px;
+margin: auto;
+}
+
+.day{
+font-family: sans-serif;
+font-size: 20px;
+font-weight: bolder;
+
+
+}
+.back{
+text-decoration: none;
+background-color: aliceblue;
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 7px;
+border-radius: 8px;
+color: black;
+font-size: small;
+font-family: sans-serif;
+
+
+}
+.thirtop{
+width: 100%;
+margin: auto;
+display: flex;
+justify-content: center;
+align-items: center;
+gap: 10px;
+
+}
+.addtask{
+font-weight: bolder;
+color: rgb(0, 0, 0);
+
+}
+#inhere2{
+border-radius: 20px;
+font-family: "Nunito" ;
+font-size: 14px;
+padding-left: 10px;
+font-weight: bolder;
+padding-left: 10px;
+border: 1px solid black;
+
+}
+#datefilter {
+  background-color: aliceblue;
+  padding: 5px;
+  border-radius: 8px;
+  border: none;
+  font-size: small;
+  font-family: sans-serif;
+  font-weight: bolder;
+  color: black;
+  cursor: pointer;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  outline: none;
+}
+
+#datefilter:hover {
+  background-color: #e6f2ff;
+}
+
+#datefilter:focus {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15);
+}
+
+#saveme2{
+text-decoration: none;
+background-color: aliceblue;
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 7px;
+border-radius: 8px;
+color: black;
+font-size: small;
+border: none;
+cursor: pointer;
+font-family: sans-serif;
+font-weight: bolder;
+
+}
+.maker2{
+display: flex;
+gap: 6px;
+
+}
+.fortop{
+width: 100%;
+display: flex;
+margin-top: 14px;
+margin-bottom: 8px;
+}
+.lab{
+display: flex;
+margin: auto;
+gap: 14px;
+
+
+}
+.lab1{
+display: flex;
+justify-content: center;
+align-items: center;
+
+}
+.lab2{
+display: flex;
+justify-content: center;
+align-items: center;
+
+}
+.bott{
+width: 100%;
+background-color: rgb(204, 172, 252);
+height: 70% ;
+overflow-y: scroll;
+
+
+}
+.bottop{
+width: 90%;
+margin: auto;
+display: flex;
+height: 40px;
+margin-top: 10px;
+
+}
+.yourtask{
+display: flex;
+align-items: center;
+justify-content: flex-start;
+font-family: sans-serif;
+font-weight: bolder;
+font-size: 20px;
+position: sticky;
+
+}
+.taskcard{
+width: 98%;
+margin: auto;
+border: 1px solid black;
+height: 40px;
+margin-bottom: 10px;
+margin-top: 3px;
+background-color: rgb(234, 223, 250);
+border-radius: 4px;
+
+}
+.taskcards{
+   
+background-color: brown;
+
+height:450px ;
+margin-top: 19px;
+width: 98%;
+margin: auto;
+margin-bottom: 20px;
+
+
+}
+.first{
+    height: 30%;
+}
+
+.taskcard{
+display: flex;
+align-items: center;
+justify-content: space-evenly;
+
+}
+.imp{
+width: 85%;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+
+}
+.imp.done {
+  text-decoration: line-through;
+  text-decoration-color: black;
+  text-decoration-thickness: 2px;
+}
